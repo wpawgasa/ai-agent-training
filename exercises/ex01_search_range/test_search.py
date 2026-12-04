@@ -38,3 +38,20 @@ def test_target_at_both_ends():
 def test_large_input():
     nums = [i // 3 for i in range(300_000)]  # ทุกค่าซ้ำกัน 3 ครั้ง
     assert search_range(nums, 12_345) == (37_035, 37_037)
+
+
+def test_single_element_list():
+    assert search_range([5], 5) == (0, 0)
+    assert search_range([5], 3) == (-1, -1)
+    assert search_range([5], 7) == (-1, -1)
+
+
+def test_negative_numbers():
+    assert search_range([-10, -5, -5, -1, 0, 3], -5) == (1, 2)
+    assert search_range([-5, -3, -1], -4) == (-1, -1)
+    assert search_range([-5, -3, -1], 0) == (-1, -1)
+
+
+def test_single_occurrence_at_ends():
+    assert search_range([1, 2, 3], 1) == (0, 0)
+    assert search_range([1, 2, 3], 3) == (2, 2)
