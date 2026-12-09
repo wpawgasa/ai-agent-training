@@ -27,7 +27,8 @@ class LRUCache:
     """
 
     def __init__(self, capacity: int) -> None:
-        # TODO: capacity ต้องเป็นจำนวนเต็มบวก ถ้าไม่ใช่ให้ raise ValueError
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity <= 0:
+            raise ValueError(f"capacity must be a positive integer, got {capacity!r}")
         self.capacity = capacity
         self._map: dict[Hashable, _Node] = {}
         # sentinel nodes: head.next คือรายการที่ใช้ล่าสุด, tail.prev คือรายการที่ใช้นานที่สุด
@@ -56,14 +57,25 @@ class LRUCache:
         node = self._map.get(key)
         if node is None:
             return default
+        self._remove(node)
+        self._add_to_front(node)
         return node.value
 
     def put(self, key: Hashable, value: Any) -> None:
         """เพิ่มหรืออัปเดตค่า แล้วนับว่า key นี้ถูกใช้ล่าสุด"""
+        node = self._map.get(key)
+        if node is not None:
+            node.value = value
+            self._remove(node)
+            self._add_to_front(node)
+            return
         node = _Node(key, value)
         self._map[key] = node
         self._add_to_front(node)
-        # TODO: ถ้าจำนวนรายการเกิน capacity ให้ลบรายการที่ไม่ได้ใช้นานที่สุดออก
+        if len(self._map) > self.capacity:
+            lru = self._tail.prev
+            self._remove(lru)
+            del self._map[lru.key]
 
     def keys(self) -> list[Hashable]:
         """คืน key ทั้งหมด เรียงจากใช้ล่าสุดไปใช้นานที่สุด"""
